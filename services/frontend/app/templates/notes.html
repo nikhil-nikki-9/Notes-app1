@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head><title>Notes</title></head>
+<body>
+  <h2>Your Notes</h2>
+  <form method="post" action="/notes">
+    <input name="title" placeholder="Title" required>
+    <textarea name="content" placeholder="Content"></textarea>
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    {% for n in notes %}
+      <li><b>{{ n.title }}</b>: {{ n.content }}</li>
+    {% else %}
+      <li>No notes yet</li>
+    {% endfor %}
+  </ul>
+  <a href="/logout">Logout</a>
+</body>
+</html>

@@ -1,0 +1,53 @@
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: notes_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  user-service:
+    build: ./services/user-service
+    container_name: notes_user_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/notesdb
+      - JWT_SECRET=supersecretkey123
+      - JWT_ALGORITHM=HS256
+      - JWT_EXP_SECONDS=3600
+    ports:
+      - "5001:80"
+    depends_on:
+      - mongo
+
+  notes-service:
+    build: ./services/notes-service
+    container_name: notes_notes_service
+    restart: unless-stopped
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/notesdb
+      - JWT_SECRET=supersecretkey123
+      - JWT_ALGORITHM=HS256
+    ports:
+      - "5002:80"
+    depends_on:
+      - mongo
+      - user-service
+
+  frontend:
+    build: ./services/frontend
+    container_name: notes_frontend
+    restart: unless-stopped
+    environment:
+      - USER_SERVICE_URL=http://user-service:80
+      - NOTES_SERVICE_URL=http://notes-service:80
+    ports:
+      - "8080:80"
+    depends_on:
+      - user-service
+      - notes-service
+
+volumes:
+  mongo-data:
